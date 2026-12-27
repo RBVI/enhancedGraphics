@@ -347,48 +347,21 @@ abstract public class AbstractChartCustomGraphics<T extends CustomGraphicLayer>
 
 		// If this is a single attribute, we assume it's a list
 		if (attributeList.size() == 1 && columnType.equals(List.class)) {
-			Class<?> type = table.getColumn(column).getListElementType();
-			if (type == Double.class) {
-				//values.addAll(row.getList(column, Double.class));
-				List<Double> dList = row.getList(column, Double.class);
-				if(dList != null) {
-					values.addAll(dList);
-				}
-			} else if (type == Integer.class) {
-				List<Integer> iList = row.getList(column, Integer.class);
-				for (Integer i: iList) 
-					values.add(i.doubleValue());
-			} else if (type == Long.class) {
-				List<Long> lList = row.getList(column, Long.class);
-				for (Long l: lList) 
-					values.add(l.doubleValue());
-			} else if (type == Float.class) {
-				List<Float> fList = row.getList(column, Float.class);
-				for (Float f: fList) 
-					values.add(f.doubleValue());
-			} else if (type == String.class) {
-				List<String> sList = row.getList(column, String.class);
-				for (String s: sList) 
-					values.add(Double.valueOf(s));
+			List<?> list = row.getList(column, table.getColumn(column).getListElementType());
+			if (list != null) {
+				for (Object o: list)
+					values.add(toDouble(o));
 			}
+		} else if (attributeList.size() == 1 && columnType.equals(String.class)
+		           && row.get(column, String.class) != null && row.get(column, String.class).contains(",")) {
+			// A list that was imported as text
+			for (String s: row.get(column, String.class).split(","))
+				values.add(toDouble(s));
 		} else {
 			for (String col: attributeList) {
 				if (table.getColumn(col) == null)
 					continue;
-
-				Class<?> type = table.getColumn(col).getType();
-				if (type == Double.class) {
-					values.add(row.get(col, Double.class));
-				} else if (type == Integer.class) {
-					Integer i = row.get(col, Integer.class);
-					values.add(i.doubleValue());
-				} else if (type == Float.class) {
-					Float f = row.get(col, Float.class);
-					values.add(f.doubleValue());
-				} else if (type == String.class) {
-					String s = row.get(col, String.class);
-					values.add(Double.valueOf(s));
-				}
+				values.add(toDouble(row.get(col, table.getColumn(col).getType())));
 			}
 		}
 
@@ -400,6 +373,29 @@ abstract public class AbstractChartCustomGraphics<T extends CustomGraphicLayer>
 		if (labels != null && labels.size() == 0)
 			labels.addAll(attributeList);
 		return values;
+	}
+
+	/**
+ 	 * Return the value of a cell, or null if the value is missing or isn't a number (e.g. "NA")
+ 	 */
+	private Double toDouble(Object value) {
+		if (value instanceof Number)
+			return ((Number)value).doubleValue();
+		if (value instanceof String) {
+			try {
+				return Double.valueOf((String)value);
+			} catch (NumberFormatException e) {
+				return null;
+			}
+		}
+		return null;
+	}
+
+	/**
+ 	 * Return true if there is no value to draw
+ 	 */
+	protected static boolean isMissing(Double value) {
+		return value == null || value.isNaN();
 	}
 
 	public List<Double> convertStringList(List<String> input)  {
