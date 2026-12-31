@@ -1,3 +1,7 @@
+> **This repository has moved.** enhancedGraphics is now maintained at
+> [cytoscape/enhancedGraphics](https://github.com/cytoscape/enhancedGraphics).
+> This copy is archived and no longer updated.
+
 # enhancedGraphics
 App to add enhanced node graphics to [Cytoscape 3](https://cytoscape.org).
 
