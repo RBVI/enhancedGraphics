@@ -484,7 +484,7 @@ public class CircosChart extends AbstractChartCustomGraphics<CircosLayer> {
 		double totalSize = 0.0;
 		int nValues = values.size();
 		for (Double d: values) {
-			if(d >= 0) { // We do not draw negative slices
+			if(!isMissing(d) && d >= 0) { // We do not draw negative slices
 				totalSize += d.doubleValue();
 			}
 		}
@@ -492,8 +492,9 @@ public class CircosChart extends AbstractChartCustomGraphics<CircosLayer> {
 		// Now we have an array of doubles, but we need to convert them
 		// to degree offsets
 		for (int index = 0; index < nValues; index++) {
-			double v = values.get(index).doubleValue();
-			values.set(index, v*360.0/totalSize);
+			// A missing value is an empty slice
+			double v = isMissing(values.get(index)) ? 0.0 : values.get(index).doubleValue();
+			values.set(index, totalSize == 0.0 ? 0.0 : v*360.0/totalSize);
 		}
 		return values;
 	}

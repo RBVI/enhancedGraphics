@@ -181,8 +181,9 @@ public class PieChart extends AbstractChartCustomGraphics<PieLayer> {
 								colorList.add(null);
 							else {
 								foundColors=true;
-								colorList.addAll(convertInputToColor(colors[colorIndex++], Collections.singletonList(value)));
+								colorList.addAll(convertInputToColor(colors[colorIndex], Collections.singletonList(value)));
 							}
+							colorIndex++;
 					}
 					if (!foundColors) {
 						logger.error("piechart: no colors found");
@@ -271,14 +272,16 @@ public class PieChart extends AbstractChartCustomGraphics<PieLayer> {
 		double totalSize = 0.0;
 		int nValues = values.size();
 		for (Double d: values) {
-			totalSize += d.doubleValue();
+			if (!isMissing(d))
+				totalSize += d.doubleValue();
 		}
 
 		// Now we have an array of doubles, but we need to convert them
 		// to degree offsets
 		for (int index = 0; index < nValues; index++) {
-			double v = values.get(index).doubleValue();
-			values.set(index, v*360.0/totalSize);
+			// A missing value is an empty slice
+			double v = isMissing(values.get(index)) ? 0.0 : values.get(index).doubleValue();
+			values.set(index, totalSize == 0.0 ? 0.0 : v*360.0/totalSize);
 		}
 		return values;
 	}

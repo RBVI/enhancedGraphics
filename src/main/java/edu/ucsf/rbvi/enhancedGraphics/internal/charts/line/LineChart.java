@@ -122,7 +122,8 @@ public class LineChart extends AbstractChartCustomGraphics<LineLayer> {
 
 		double minValue = 0.000001;
 		double maxValue = -minValue;
-		for (double val: values) {
+		for (Double val: values) {
+			if (isMissing(val)) continue;
 			minValue = Math.min(minValue, val);
 			maxValue = Math.max(maxValue, val);
 		}
@@ -153,7 +154,10 @@ public class LineChart extends AbstractChartCustomGraphics<LineLayer> {
 			// We have to compute the colors again with the values being the difference between two points
 			List<Double> scalingValues = new ArrayList<>();
 			for (int point = 0; point < nPoints-1; point++) {
-				scalingValues.add(values.get(point+1) - values.get(point));
+				if (isMissing(values.get(point)) || isMissing(values.get(point+1)))
+					scalingValues.add(null);
+				else
+					scalingValues.add(values.get(point+1) - values.get(point));
 			}
 			
 			// we don't want to scale the colors
@@ -176,6 +180,9 @@ public class LineChart extends AbstractChartCustomGraphics<LineLayer> {
 			if (point<colorList.size()) {
 				color = colorList.get(point);
 			}
+
+			// Leave a gap if one of the ends is missing
+			if (isMissing(values.get(point)) || isMissing(values.get(point+1))) continue;
 
 			// Create the line
 			LineLayer bl = new LineLayer(point, nPoints, 
